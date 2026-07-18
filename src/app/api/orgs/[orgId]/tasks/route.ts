@@ -41,6 +41,7 @@ export async function POST(
       contextData: body.contextData,
       status: "queued",
       priority: body.priority || 0,
+      campaignId: null,
       scheduledAt: body.scheduledAt ? new Date(body.scheduledAt) : null,
       completedAt: null,
       createdAt: new Date(),
