@@ -1,0 +1,184 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Org {
+  id                           String   @id @default(uuid())
+  name                         String
+  vertical                     String   @default("custom")
+  planTier                     String   @default("free")
+  concurrencyLimit             Int      @default(5)
+  dataResidencyMode            String   @default("shared")
+  businessHoursStart           String   @default("09:00")
+  businessHoursEnd             String   @default("18:00")
+  timezone                     String   @default("UTC")
+  complianceCallRecordingConsent Boolean @default(false)
+  logoUrl                      String?
+  createdAt                    DateTime @default(now())
+  updatedAt                    DateTime @updatedAt
+
+  members      OrgMember[]
+  integrations Integration[]
+  agents       Agent[]
+  customers    Customer[]
+  tasks        Task[]
+  calls        Call[]
+
+  @@map("orgs")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  avatarUrl    String?
+  createdAt    DateTime @default(now())
+
+  memberships OrgMember[]
+
+  @@map("users")
+}
+
+model OrgMember {
+  id       String   @id @default(uuid())
+  orgId    String
+  userId   String
+  role     String   @default("viewer")
+  joinedAt DateTime @default(now())
+
+  org  Org  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, userId])
+  @@map("org_members")
+}
+
+model Integration {
+  id              String   @id @default(uuid())
+  orgId           String
+  type            String   @default("none")
+  name            String
+  configEncrypted String?
+  isActive        Boolean  @default(false)
+  lastTestedAt    DateTime?
+  createdAt       DateTime @default(now())
+
+  org Org @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@map("integrations")
+}
+
+model Agent {
+  id                   String   @id @default(uuid())
+  orgId                String
+  name                 String
+  description          String   @default("")
+  vertical             String   @default("custom")
+  taskType             String   @default("custom")
+  voice                String   @default("alloy")
+  personality          String   @default("professional")
+  scriptTemplate       String   @default("")
+  systemPrompt         String   @default("")
+  variablesJson        String   @default("[]")
+  isActive             Boolean  @default(true)
+  maxRetries           Int      @default(3)
+  retryIntervalMinutes Int      @default(30)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  org   Org    @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  tasks Task[]
+
+  @@map("agents")
+}
+
+model Customer {
+  id           String   @id @default(uuid())
+  orgId        String
+  name         String
+  phone        String
+  email        String?
+  metadataJson String   @default("{}")
+  createdAt    DateTime @default(now())
+
+  org   Org    @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  tasks Task[]
+
+  @@map("customers")
+}
+
+model Task {
+  id              String    @id @default(uuid())
+  orgId           String
+  agentId         String
+  customerId      String
+  taskType        String
+  contextDataJson String    @default("{}")
+  status          String    @default("queued")
+  priority        Int       @default(0)
+  scheduledAt     DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime  @default(now())
+
+  org      Org      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  agent    Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  calls    Call[]
+
+  @@map("tasks")
+}
+
+model Call {
+  id              String    @id @default(uuid())
+  taskId          String
+  orgId           String
+  twilioCallSid   String?
+  status          String    @default("queued")
+  outcome         String?
+  startedAt       DateTime?
+  answeredAt      DateTime?
+  endedAt         DateTime?
+  durationSeconds Int?
+  retryCount      Int       @default(0)
+  recordingUrl    String?
+  createdAt       DateTime  @default(now())
+
+  task        Task              @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  org         Org               @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  transcripts CallTranscript[]
+  outcomeData CallOutcomeData?
+
+  @@map("calls")
+}
+
+model CallTranscript {
+  id        String   @id @default(uuid())
+  callId    String
+  orgId     String
+  turnIndex Int
+  speaker   String
+  text      String
+  timestamp DateTime @default(now())
+
+  call Call @relation(fields: [callId], references: [id], onDelete: Cascade)
+
+  @@map("call_transcripts")
+}
+
+model CallOutcomeData {
+  id                 String @id @default(uuid())
+  callId             String @unique
+  orgId              String
+  outcomeType        String
+  structuredDataJson String @default("{}")
+
+  call Call @relation(fields: [callId], references: [id], onDelete: Cascade)
+
+  @@map("call_outcome_data")
+}
