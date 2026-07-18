@@ -7,10 +7,13 @@ const PAGE_TITLES: Record<string, string> = {
   "/dashboard": "Dashboard",
   "/dashboard/agents": "AI Agents",
   "/dashboard/agents/create": "Create Agent",
+  "/dashboard/campaigns": "Campaigns",
+  "/dashboard/campaigns/create": "Create Campaign",
   "/dashboard/calls": "Call Queue",
   "/dashboard/analytics": "Analytics",
   "/dashboard/settings/integrations": "Integrations",
   "/dashboard/settings/team": "Team",
+  "/dashboard/settings/activity": "Activity Log",
   "/dashboard/onboarding": "Get Started",
 };
 

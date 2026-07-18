@@ -3,6 +3,10 @@ import bcrypt from "bcryptjs";
 import { NextRequest } from "next/server";
 
 const JWT_SECRET = process.env.JWT_SECRET || "dev-secret-change-in-production";
+
+if (process.env.NODE_ENV === "production" && JWT_SECRET === "dev-secret-change-in-production") {
+  throw new Error("JWT_SECRET must be set in production");
+}
 const SALT_ROUNDS = 12;
 
 export interface JwtPayload {

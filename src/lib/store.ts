@@ -26,7 +26,7 @@ export const useAuthStore = create<AuthStore>()(
       setLoading: (isLoading) => set({ isLoading }),
     }),
     {
-      name: "callingyou-auth",
+      name: "rc-auth",
       partialize: (state) => ({
         token: state.token,
         user: state.user,

@@ -43,7 +43,7 @@ export default function IntegrationsPage() {
             checked={externalMode}
             onCheckedChange={setExternalMode}
             label={externalMode ? "Push to External Webhook" : "Store Internally"}
-            description={externalMode ? "Data will be sent to your webhook endpoint" : "Data stored securely in CallingYou's database"}
+            description={externalMode ? "Data will be sent to your webhook endpoint" : "Data stored securely in Ringcue's database"}
           />
           {externalMode && (
             <div className="space-y-3 pl-14">

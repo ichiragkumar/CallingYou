@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CallingYou — AI Proactive Outreach",
-  description: "AI-powered voice agents that call your customers at scale",
+  title: "Ringcue — AI Proactive Outreach",
+  description: "AI-powered voice agents that proactively call your customers at any scale",
 };
 
 export default function RootLayout({

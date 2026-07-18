@@ -14,6 +14,8 @@ import {
   Menu,
   X,
   PhoneOutgoing,
+  Megaphone,
+  ClipboardList,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./theme-toggle";
@@ -29,6 +31,7 @@ interface NavItem {
 const mainNav: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: <LayoutDashboard className="h-4 w-4" /> },
   { label: "Agents", href: "/dashboard/agents", icon: <Bot className="h-4 w-4" /> },
+  { label: "Campaigns", href: "/dashboard/campaigns", icon: <Megaphone className="h-4 w-4" /> },
   { label: "Calls", href: "/dashboard/calls", icon: <Phone className="h-4 w-4" /> },
   { label: "Analytics", href: "/dashboard/analytics", icon: <BarChart3 className="h-4 w-4" /> },
 ];
@@ -36,6 +39,7 @@ const mainNav: NavItem[] = [
 const settingsNav: NavItem[] = [
   { label: "Integrations", href: "/dashboard/settings/integrations", icon: <Plug className="h-4 w-4" /> },
   { label: "Team", href: "/dashboard/settings/team", icon: <Users className="h-4 w-4" /> },
+  { label: "Activity", href: "/dashboard/settings/activity", icon: <ClipboardList className="h-4 w-4" /> },
 ];
 
 export function Sidebar() {
@@ -55,7 +59,7 @@ export function Sidebar() {
           <PhoneOutgoing className="h-4 w-4 text-primary-foreground" />
         </div>
         <div className="min-w-0">
-          <h1 className="text-sm font-semibold text-foreground truncate">CallingYou</h1>
+          <h1 className="text-sm font-semibold text-foreground truncate">Ringcue</h1>
           {org && <p className="text-xs text-muted-foreground truncate">{org.name}</p>}
         </div>
       </div>

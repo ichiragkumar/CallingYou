@@ -1,12 +1,22 @@
 // ============================================================
-// Core domain types for CallingYou - AI Proactive Outreach Platform
+// Core domain types for Ringcue - AI Proactive Outreach Platform
 // ============================================================
 
 // --- Enums ---
 
 export type OrgVertical = 'event' | 'food_delivery' | 'banking' | 'ticketing' | 'custom';
 
+export type OrgType = 'individual' | 'business';
+
 export type PlanTier = 'free' | 'starter' | 'professional' | 'enterprise';
+
+export type Channel = 'voice' | 'sms' | 'email' | 'whatsapp';
+
+export type CampaignStatus = 'draft' | 'scheduled' | 'running' | 'completed' | 'paused';
+
+export type InviteStatus = 'pending' | 'accepted' | 'revoked' | 'expired';
+
+export type MessageStatus = 'queued' | 'sent' | 'delivered' | 'failed' | 'read';
 
 export type OrgMemberRole = 'owner' | 'admin' | 'viewer';
 
@@ -51,6 +61,7 @@ export type AgentPersonality = 'professional' | 'friendly' | 'empathetic' | 'ass
 export interface Org {
   id: string;
   name: string;
+  type: OrgType;
   vertical: OrgVertical;
   planTier: PlanTier;
   concurrencyLimit: number;
@@ -145,6 +156,7 @@ export interface Task {
   contextData: Record<string, unknown>;
   status: TaskStatus;
   priority: number;
+  campaignId: string | null;
   scheduledAt: Date | null;
   completedAt: Date | null;
   createdAt: Date;
@@ -334,4 +346,112 @@ export interface PaginationParams {
   pageSize?: number;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
+}
+
+// --- Campaign ---
+
+export interface Campaign {
+  id: string;
+  orgId: string;
+  name: string;
+  channel: Channel;
+  agentId: string | null;
+  status: CampaignStatus;
+  customerCount: number;
+  scheduledAt: Date | null;
+  completedAt: Date | null;
+  createdAt: Date;
+  agent?: Agent;
+}
+
+export interface CreateCampaignRequest {
+  name: string;
+  channel: Channel;
+  agentId?: string;
+  customerIds: string[];
+  scheduledAt?: string;
+}
+
+// --- Audit Log ---
+
+export interface AuditLogEntry {
+  id: string;
+  orgId: string;
+  actorUserId: string;
+  actorName: string;
+  action: string;
+  targetType: string;
+  targetId: string | null;
+  metadata: Record<string, unknown>;
+  createdAt: Date;
+}
+
+// --- Org Invite ---
+
+export interface OrgInvite {
+  id: string;
+  orgId: string;
+  email: string;
+  role: OrgMemberRole;
+  token: string;
+  status: InviteStatus;
+  invitedBy: string;
+  createdAt: Date;
+  expiresAt: Date;
+}
+
+// --- Link Tracking ---
+
+export interface TrackedLink {
+  id: string;
+  orgId: string;
+  campaignId: string | null;
+  customerId: string | null;
+  destinationUrl: string;
+  shortToken: string;
+  clickCount: number;
+  createdAt: Date;
+}
+
+export interface LinkClick {
+  id: string;
+  trackedLinkId: string;
+  clickedAt: Date;
+  deviceType: string | null;
+}
+
+// --- Outbound Messages ---
+
+export interface OutboundMessage {
+  id: string;
+  orgId: string;
+  campaignId: string | null;
+  taskId: string | null;
+  customerId: string;
+  channel: Channel;
+  providerMessageId: string | null;
+  status: MessageStatus;
+  sentAt: Date | null;
+  deliveredAt: Date | null;
+  failedReason: string | null;
+}
+
+// --- Do Not Contact ---
+
+export interface DoNotContact {
+  orgId: string;
+  customerPhoneOrEmail: string;
+  channel: Channel;
+  optedOutAt: Date;
+}
+
+// --- Changelog ---
+
+export interface ChangelogEntry {
+  version: string;
+  date: string;
+  items: Array<{
+    tag: 'new' | 'improved' | 'fixed';
+    text: string;
+  }>;
 }

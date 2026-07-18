@@ -10,6 +10,7 @@ datasource db {
 model Org {
   id                           String   @id @default(uuid())
   name                         String
+  type                         String   @default("business")
   vertical                     String   @default("custom")
   planTier                     String   @default("free")
   concurrencyLimit             Int      @default(5)
@@ -28,6 +29,9 @@ model Org {
   customers    Customer[]
   tasks        Task[]
   calls        Call[]
+  campaigns    Campaign[]
+  auditLogs    AuditLog[]
+  invites      OrgInvite[]
 
   @@map("orgs")
 }
@@ -126,9 +130,12 @@ model Task {
   completedAt     DateTime?
   createdAt       DateTime  @default(now())
 
-  org      Org      @relation(fields: [orgId], references: [id], onDelete: Cascade)
-  agent    Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
-  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  campaignId  String?
+
+  org      Org       @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  agent    Agent     @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  customer Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  campaign Campaign? @relation(fields: [campaignId], references: [id])
   calls    Call[]
 
   @@map("tasks")
@@ -181,4 +188,106 @@ model CallOutcomeData {
   call Call @relation(fields: [callId], references: [id], onDelete: Cascade)
 
   @@map("call_outcome_data")
+}
+
+model Campaign {
+  id            String    @id @default(uuid())
+  orgId         String
+  name          String
+  channel       String    @default("voice")
+  agentId       String?
+  status        String    @default("draft")
+  customerCount Int       @default(0)
+  scheduledAt   DateTime?
+  completedAt   DateTime?
+  createdAt     DateTime  @default(now())
+
+  org   Org    @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  tasks Task[]
+
+  @@map("campaigns")
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  orgId        String
+  actorUserId  String
+  actorName    String
+  action       String
+  targetType   String
+  targetId     String?
+  metadataJson String   @default("{}")
+  createdAt    DateTime @default(now())
+
+  org Org @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@map("audit_log")
+}
+
+model OrgInvite {
+  id        String   @id @default(uuid())
+  orgId     String
+  email     String
+  role      String   @default("viewer")
+  token     String   @unique
+  status    String   @default("pending")
+  invitedBy String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  org Org @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@map("org_invites")
+}
+
+model TrackedLink {
+  id             String   @id @default(uuid())
+  orgId          String
+  campaignId     String?
+  customerId     String?
+  destinationUrl String
+  shortToken     String   @unique
+  createdAt      DateTime @default(now())
+
+  clicks LinkClick[]
+
+  @@map("tracked_links")
+}
+
+model LinkClick {
+  id            String   @id @default(uuid())
+  trackedLinkId String
+  clickedAt     DateTime @default(now())
+  deviceType    String?
+
+  link TrackedLink @relation(fields: [trackedLinkId], references: [id], onDelete: Cascade)
+
+  @@map("link_clicks")
+}
+
+model OutboundMessage {
+  id                String    @id @default(uuid())
+  orgId             String
+  campaignId        String?
+  taskId            String?
+  customerId        String
+  channel           String
+  providerMessageId String?
+  status            String    @default("queued")
+  sentAt            DateTime?
+  deliveredAt       DateTime?
+  failedReason      String?
+
+  @@map("outbound_messages")
+}
+
+model DoNotContact {
+  id                  String   @id @default(uuid())
+  orgId               String
+  customerPhoneOrEmail String
+  channel             String
+  optedOutAt          DateTime @default(now())
+
+  @@unique([orgId, customerPhoneOrEmail, channel])
+  @@map("do_not_contact")
 }

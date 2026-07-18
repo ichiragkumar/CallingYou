@@ -9,13 +9,16 @@ import type {
   CallTranscript,
   DashboardStats,
   CallAnalytics,
+  Campaign,
+  AuditLogEntry,
+  TrackedLink,
 } from "@/types";
 
 const NOW = new Date();
 
 export const MOCK_USER: User = {
   id: "usr-001",
-  email: "demo@callingyou.ai",
+  email: "demo@ringcue.ai",
   name: "Alex Chen",
   avatarUrl: null,
   createdAt: new Date("2024-01-15"),
@@ -24,6 +27,7 @@ export const MOCK_USER: User = {
 export const MOCK_ORG: Org = {
   id: "org-001",
   name: "TechConf 2026",
+  type: "business",
   vertical: "event",
   planTier: "professional",
   concurrencyLimit: 100,
@@ -45,7 +49,7 @@ export const MOCK_MEMBERS: OrgMember[] = [
     userId: "usr-002",
     role: "admin",
     joinedAt: new Date("2024-02-01"),
-    user: { id: "usr-002", email: "sarah@callingyou.ai", name: "Sarah Kim", avatarUrl: null, createdAt: new Date("2024-02-01") },
+    user: { id: "usr-002", email: "sarah@ringcue.ai", name: "Sarah Kim", avatarUrl: null, createdAt: new Date("2024-02-01") },
   },
   {
     id: "mem-003",
@@ -53,7 +57,7 @@ export const MOCK_MEMBERS: OrgMember[] = [
     userId: "usr-003",
     role: "viewer",
     joinedAt: new Date("2024-03-10"),
-    user: { id: "usr-003", email: "mike@callingyou.ai", name: "Mike Johnson", avatarUrl: null, createdAt: new Date("2024-03-10") },
+    user: { id: "usr-003", email: "mike@ringcue.ai", name: "Mike Johnson", avatarUrl: null, createdAt: new Date("2024-03-10") },
   },
 ];
 
@@ -142,31 +146,31 @@ export const MOCK_TASKS: Task[] = [
   {
     id: "tsk-001", orgId: "org-001", agentId: "agt-001", customerId: "cst-001",
     taskType: "confirm_attendance", contextData: { event_name: "TechConf 2026", event_date: "2026-07-25" },
-    status: "completed", priority: 1, scheduledAt: null, completedAt: new Date("2024-02-10"),
+    status: "completed", priority: 1, campaignId: "cmp-001", scheduledAt: null, completedAt: new Date("2024-02-10"),
     createdAt: new Date("2024-02-08"), customer: MOCK_CUSTOMERS[0], agent: MOCK_AGENTS[0],
   },
   {
     id: "tsk-002", orgId: "org-001", agentId: "agt-001", customerId: "cst-002",
     taskType: "confirm_attendance", contextData: { event_name: "TechConf 2026", event_date: "2026-07-25" },
-    status: "in_progress", priority: 1, scheduledAt: null, completedAt: null,
+    status: "in_progress", priority: 1, campaignId: "cmp-001", scheduledAt: null, completedAt: null,
     createdAt: new Date("2024-02-08"), customer: MOCK_CUSTOMERS[1], agent: MOCK_AGENTS[0],
   },
   {
     id: "tsk-003", orgId: "org-001", agentId: "agt-001", customerId: "cst-003",
     taskType: "confirm_attendance", contextData: { event_name: "TechConf 2026", event_date: "2026-07-25" },
-    status: "queued", priority: 2, scheduledAt: new Date("2024-02-12"),  completedAt: null,
+    status: "queued", priority: 2, campaignId: "cmp-001", scheduledAt: new Date("2024-02-12"),  completedAt: null,
     createdAt: new Date("2024-02-08"), customer: MOCK_CUSTOMERS[2], agent: MOCK_AGENTS[0],
   },
   {
     id: "tsk-004", orgId: "org-001", agentId: "agt-002", customerId: "cst-004",
     taskType: "parking_query", contextData: { event_name: "TechConf 2026", parking_type: "VIP" },
-    status: "failed", priority: 0, scheduledAt: null, completedAt: null,
+    status: "failed", priority: 0, campaignId: null, scheduledAt: null, completedAt: null,
     createdAt: new Date("2024-02-09"), customer: MOCK_CUSTOMERS[3], agent: MOCK_AGENTS[1],
   },
   {
     id: "tsk-005", orgId: "org-001", agentId: "agt-001", customerId: "cst-005",
     taskType: "confirm_attendance", contextData: { event_name: "TechConf 2026", event_date: "2026-07-25" },
-    status: "queued", priority: 1, scheduledAt: null, completedAt: null,
+    status: "queued", priority: 1, campaignId: "cmp-001", scheduledAt: null, completedAt: null,
     createdAt: new Date("2024-02-10"), customer: MOCK_CUSTOMERS[4], agent: MOCK_AGENTS[0],
   },
 ];
@@ -240,3 +244,57 @@ export const MOCK_DASHBOARD_STATS: DashboardStats = {
   completedTasks: 1,
   analytics: MOCK_ANALYTICS,
 };
+
+export const MOCK_CAMPAIGNS: Campaign[] = [
+  {
+    id: "cmp-001",
+    orgId: "org-001",
+    name: "TechConf Attendance Confirmation",
+    channel: "voice",
+    agentId: "agt-001",
+    status: "running",
+    customerCount: 3,
+    scheduledAt: null,
+    completedAt: null,
+    createdAt: new Date("2024-02-08"),
+  },
+  {
+    id: "cmp-002",
+    orgId: "org-001",
+    name: "VIP Parking Assignments",
+    channel: "voice",
+    agentId: "agt-002",
+    status: "draft",
+    customerCount: 0,
+    scheduledAt: new Date("2024-02-15"),
+    completedAt: null,
+    createdAt: new Date("2024-02-10"),
+  },
+  {
+    id: "cmp-003",
+    orgId: "org-001",
+    name: "Post-Event Survey SMS",
+    channel: "sms",
+    agentId: null,
+    status: "scheduled",
+    customerCount: 5,
+    scheduledAt: new Date("2024-07-26"),
+    completedAt: null,
+    createdAt: new Date("2024-02-11"),
+  },
+];
+
+export const MOCK_AUDIT_LOG: AuditLogEntry[] = [
+  { id: "aud-001", orgId: "org-001", actorUserId: "usr-001", actorName: "Alex Chen", action: "created_agent", targetType: "agent", targetId: "agt-001", metadata: { agentName: "Attendance Confirmer" }, createdAt: new Date("2024-01-20T09:00:00") },
+  { id: "aud-002", orgId: "org-001", actorUserId: "usr-001", actorName: "Alex Chen", action: "invited_member", targetType: "user", targetId: "usr-002", metadata: { email: "sarah@ringcue.ai", role: "admin" }, createdAt: new Date("2024-02-01T10:00:00") },
+  { id: "aud-003", orgId: "org-001", actorUserId: "usr-001", actorName: "Alex Chen", action: "created_campaign", targetType: "campaign", targetId: "cmp-001", metadata: { name: "TechConf Attendance Confirmation" }, createdAt: new Date("2024-02-08T11:30:00") },
+  { id: "aud-004", orgId: "org-001", actorUserId: "usr-002", actorName: "Sarah Kim", action: "imported_customers", targetType: "customer", targetId: null, metadata: { count: 5 }, createdAt: new Date("2024-02-08T14:00:00") },
+  { id: "aud-005", orgId: "org-001", actorUserId: "usr-001", actorName: "Alex Chen", action: "updated_integration", targetType: "integration", targetId: null, metadata: { field: "business_hours", from: "08:00-17:00", to: "09:00-18:00" }, createdAt: new Date("2024-02-09T09:15:00") },
+  { id: "aud-006", orgId: "org-001", actorUserId: "usr-001", actorName: "Alex Chen", action: "started_campaign", targetType: "campaign", targetId: "cmp-001", metadata: { customerCount: 3 }, createdAt: new Date("2024-02-10T10:00:00") },
+];
+
+export const MOCK_TRACKED_LINKS: TrackedLink[] = [
+  { id: "lnk-001", orgId: "org-001", campaignId: "cmp-001", customerId: "cst-001", destinationUrl: "https://techconf2026.com/confirm?id=cst-001", shortToken: "x7Kp2", clickCount: 1, createdAt: new Date("2024-02-10T10:02:00") },
+  { id: "lnk-002", orgId: "org-001", campaignId: "cmp-001", customerId: "cst-002", destinationUrl: "https://techconf2026.com/confirm?id=cst-002", shortToken: "m3Qr9", clickCount: 0, createdAt: new Date("2024-02-10T10:05:00") },
+  { id: "lnk-003", orgId: "org-001", campaignId: null, customerId: "cst-003", destinationUrl: "https://techconf2026.com/parking", shortToken: "p8Yt4", clickCount: 3, createdAt: new Date("2024-02-11T08:00:00") },
+];

@@ -1,4 +1,4 @@
-import type { OrgVertical, AgentVoice, AgentPersonality, ScriptTemplate, AgentVariable } from "@/types";
+import type { OrgVertical, AgentVoice, AgentPersonality, ScriptTemplate, AgentVariable, Channel, CampaignStatus, ChangelogEntry } from "@/types";
 
 export const VERTICAL_LABELS: Record<OrgVertical, string> = {
   event: "Events & Conferences",
@@ -126,3 +126,55 @@ export function getDefaultVariablesForVertical(vertical: OrgVertical): AgentVari
   const template = DEFAULT_SCRIPT_TEMPLATES.find((t) => t.vertical === vertical);
   return template?.variables ?? [];
 }
+
+export const CHANNEL_LABELS: Record<Channel, string> = {
+  voice: "Voice Call",
+  sms: "SMS",
+  email: "Email",
+  whatsapp: "WhatsApp",
+};
+
+export const CAMPAIGN_STATUS_LABELS: Record<CampaignStatus, string> = {
+  draft: "Draft",
+  scheduled: "Scheduled",
+  running: "Running",
+  completed: "Completed",
+  paused: "Paused",
+};
+
+export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
+  {
+    version: "v0.3.0",
+    date: "Jul 18, 2026",
+    items: [
+      { tag: "new", text: "Campaigns — group calls under named campaigns with scheduling" },
+      { tag: "new", text: "Link tracking — tracked short URLs with click analytics" },
+      { tag: "new", text: "Activity audit log — full history of who did what in your org" },
+      { tag: "new", text: "Individual onboarding — solo users can skip business-specific setup" },
+      { tag: "new", text: "Multi-channel support — SMS, email, and WhatsApp campaign types" },
+      { tag: "improved", text: "Configurable app branding via environment variables" },
+      { tag: "improved", text: "Public landing page with pricing and changelog" },
+    ],
+  },
+  {
+    version: "v0.2.0",
+    date: "Jul 16, 2026",
+    items: [
+      { tag: "new", text: "Food Delivery and Ticketing vertical templates" },
+      { tag: "new", text: "Banking vertical with constrained identity-verification flow" },
+      { tag: "new", text: "Data destination toggle — internal DB vs company webhook" },
+      { tag: "improved", text: "Per-org concurrency limits for call scaling" },
+    ],
+  },
+  {
+    version: "v0.1.0",
+    date: "Jul 14, 2026",
+    items: [
+      { tag: "new", text: "Core platform — Event onboarding, single-call pipeline" },
+      { tag: "new", text: "AI agent builder with script templates and variable system" },
+      { tag: "new", text: "Neon-backed multi-tenant storage with Row-Level Security" },
+      { tag: "new", text: "Live call transcript viewer" },
+      { tag: "new", text: "Analytics dashboard with outcome breakdown" },
+    ],
+  },
+];

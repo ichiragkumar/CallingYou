@@ -13,6 +13,8 @@ import {
   Check,
   UserPlus,
   X,
+  User,
+  Building,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,7 +36,10 @@ import {
 import { cn } from "@/lib/utils";
 import type { OrgVertical, AgentVoice, AgentPersonality, OrgMemberRole } from "@/types";
 
-const STEPS = ["Company", "Vertical", "Agent", "Integrations", "Team"];
+type OrgPath = "individual" | "business" | null;
+
+const BUSINESS_STEPS = ["Type", "Company", "Vertical", "Agent", "Integrations", "Team"];
+const INDIVIDUAL_STEPS = ["Type", "Your Info", "Agent", "Done"];
 
 const verticalIcons: Record<OrgVertical, React.ReactNode> = {
   event: <Calendar className="h-6 w-6" />,
@@ -52,7 +57,9 @@ interface TeamInvite {
 export default function OnboardingPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const [orgPath, setOrgPath] = useState<OrgPath>(null);
   const [step, setStep] = useState(1);
+  const steps = orgPath === "individual" ? INDIVIDUAL_STEPS : BUSINESS_STEPS;
 
   const [companyName, setCompanyName] = useState("");
   const [companyDesc, setCompanyDesc] = useState("");
@@ -77,7 +84,7 @@ export default function OnboardingPage() {
   const [invites, setInvites] = useState<TeamInvite[]>([]);
 
   function next() {
-    if (step === 2 && vertical) {
+    if (step === 3 && orgPath === "business" && vertical) {
       const tpl = DEFAULT_SCRIPT_TEMPLATES.find((t) => t.vertical === vertical);
       if (tpl && !scriptTemplate) {
         setScriptTemplate(tpl.template);
@@ -93,7 +100,7 @@ export default function OnboardingPage() {
   }
 
   function complete() {
-    toast("Setup complete! Welcome to CallingYou.", "success");
+    toast("Setup complete! Welcome to Ringcue.", "success");
     router.push("/dashboard");
   }
 
@@ -107,16 +114,50 @@ export default function OnboardingPage() {
     <div className="mx-auto max-w-2xl py-8 space-y-8">
       <div className="text-center space-y-2">
         <h1 className="text-3xl font-bold text-foreground">
-          Get Started with <span className="text-primary">CallingYou</span>
+          Get Started with <span className="text-primary">Ringcue</span>
         </h1>
         <p className="text-muted-foreground">Set up your organization in a few simple steps</p>
       </div>
 
-      <Stepper currentStep={step} steps={STEPS} />
+      <Stepper currentStep={step} steps={steps} />
 
       <Card>
         <CardContent className="p-8">
           {step === 1 && (
+            <div className="space-y-6">
+              <h2 className="text-xl font-semibold text-foreground">How will you use Ringcue?</h2>
+              <div className="grid grid-cols-2 gap-4">
+                <button
+                  onClick={() => setOrgPath("individual")}
+                  className={cn(
+                    "flex flex-col items-center gap-3 rounded-xl border p-8 transition-all",
+                    orgPath === "individual" ? "border-primary bg-primary/5 ring-2 ring-primary/20" : "border-border hover:border-primary/50"
+                  )}
+                >
+                  <User className="h-8 w-8 text-primary" />
+                  <div className="text-center">
+                    <p className="font-semibold text-foreground">For Myself</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Solo use — skip company setup</p>
+                  </div>
+                </button>
+                <button
+                  onClick={() => setOrgPath("business")}
+                  className={cn(
+                    "flex flex-col items-center gap-3 rounded-xl border p-8 transition-all",
+                    orgPath === "business" ? "border-primary bg-primary/5 ring-2 ring-primary/20" : "border-border hover:border-primary/50"
+                  )}
+                >
+                  <Building className="h-8 w-8 text-primary" />
+                  <div className="text-center">
+                    <p className="font-semibold text-foreground">For a Business</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Team, compliance, integrations</p>
+                  </div>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {step === 2 && orgPath === "business" && (
             <div className="space-y-6">
               <h2 className="text-xl font-semibold text-foreground">Company Information</h2>
               <Input label="Company Name" value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Your company name" />
@@ -124,7 +165,15 @@ export default function OnboardingPage() {
             </div>
           )}
 
-          {step === 2 && (
+          {step === 2 && orgPath === "individual" && (
+            <div className="space-y-6">
+              <h2 className="text-xl font-semibold text-foreground">Your Information</h2>
+              <Input label="Your Name" value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Your name" />
+              <Textarea label="What do you want to call people about?" value={companyDesc} onChange={(e) => setCompanyDesc(e.target.value)} placeholder="e.g. Confirm bookings, follow up with clients..." rows={3} />
+            </div>
+          )}
+
+          {step === 3 && orgPath === "business" && (
             <div className="space-y-6">
               <h2 className="text-xl font-semibold text-foreground">Choose Your Industry</h2>
               <p className="text-sm text-muted-foreground">This helps us configure templates and compliance settings for your use case</p>
@@ -151,7 +200,7 @@ export default function OnboardingPage() {
             </div>
           )}
 
-          {step === 3 && (
+          {((step === 4 && orgPath === "business") || (step === 3 && orgPath === "individual")) && (
             <div className="space-y-6">
               <h2 className="text-xl font-semibold text-foreground">Configure Your First Agent</h2>
               <Input label="Agent Name" value={agentName} onChange={(e) => setAgentName(e.target.value)} placeholder="e.g. Attendance Confirmer" />
@@ -164,10 +213,10 @@ export default function OnboardingPage() {
             </div>
           )}
 
-          {step === 4 && (
+          {step === 5 && orgPath === "business" && (
             <div className="space-y-6">
               <h2 className="text-xl font-semibold text-foreground">Integrations & Settings</h2>
-              <Switch checked={webhookMode} onCheckedChange={setWebhookMode} label="Push data to external webhook" description="Otherwise, data is stored internally in CallingYou" />
+              <Switch checked={webhookMode} onCheckedChange={setWebhookMode} label="Push data to external webhook" description="Otherwise, data is stored internally in Ringcue" />
               {webhookMode && (
                 <Input label="Webhook URL" value={webhookUrl} onChange={(e) => setWebhookUrl(e.target.value)} placeholder="https://..." />
               )}
@@ -180,7 +229,7 @@ export default function OnboardingPage() {
             </div>
           )}
 
-          {step === 5 && (
+          {step === 6 && orgPath === "business" && (
             <div className="space-y-6">
               <h2 className="text-xl font-semibold text-foreground">Invite Your Team</h2>
               <p className="text-sm text-muted-foreground">Add team members who will manage agents and view call data</p>
@@ -216,11 +265,11 @@ export default function OnboardingPage() {
           <div />
         )}
         <div className="flex gap-3">
-          {step === 5 && (
+          {step === steps.length && (
             <Button variant="ghost" onClick={complete}>Skip</Button>
           )}
-          {step < 5 ? (
-            <Button variant="primary" onClick={next} disabled={step === 2 && !vertical}>
+          {step < steps.length ? (
+            <Button variant="primary" onClick={next} disabled={(step === 1 && !orgPath) || (step === 3 && orgPath === "business" && !vertical)}>
               Next <ArrowRight className="h-4 w-4 ml-1" />
             </Button>
           ) : (

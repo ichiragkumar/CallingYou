@@ -13,7 +13,7 @@ import type { LoginResponse } from "@/types";
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuthStore();
-  const [email, setEmail] = useState("demo@callingyou.ai");
+  const [email, setEmail] = useState("demo@ringcue.ai");
   const [password, setPassword] = useState("password123");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -36,7 +36,7 @@ export default function LoginPage() {
       }
 
       const data: LoginResponse = await res.json();
-      document.cookie = `callingyou-token=${data.token}; path=/; max-age=${7 * 24 * 60 * 60}`;
+      document.cookie = `rc-token=${data.token}; path=/; max-age=${7 * 24 * 60 * 60}`;
       login(data.token, data.user, data.org, data.memberships);
       router.push("/dashboard");
     } catch (err) {
@@ -54,7 +54,7 @@ export default function LoginPage() {
             <PhoneOutgoing className="h-6 w-6 text-primary-foreground" />
           </div>
           <h1 className="text-2xl font-bold text-foreground">
-            Calling<span className="text-primary">You</span>
+            Ring<span className="text-primary">cue</span>
           </h1>
           <p className="text-sm text-muted-foreground">
             AI-powered proactive outreach platform
@@ -92,7 +92,7 @@ export default function LoginPage() {
               {loading ? <Spinner size="sm" className="text-primary-foreground" /> : "Sign In"}
             </Button>
             <p className="text-center text-xs text-muted-foreground">
-              Demo: demo@callingyou.ai / password123
+              Demo: demo@ringcue.ai / password123
             </p>
           </form>
         </CardContent>
