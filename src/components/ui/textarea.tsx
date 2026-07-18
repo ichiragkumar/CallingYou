@@ -6,10 +6,11 @@ import { cn } from "@/lib/utils";
 interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
   error?: string;
+  hint?: string;
 }
 
 const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ className, label, error, id, ...props }, ref) => {
+  ({ className, label, error, hint, id, ...props }, ref) => {
     const textareaId = id || label?.toLowerCase().replace(/\s+/g, "-");
 
     return (
@@ -30,6 +31,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           {...props}
         />
         {error && <p className="text-sm text-destructive">{error}</p>}
+        {hint && !error && <p className="text-sm text-muted-foreground">{hint}</p>}
       </div>
     );
   }
